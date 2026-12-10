@@ -52,7 +52,7 @@ const mensajeVacio = computed(() =>
 <template>
   <div v-if="visible" class="fixed inset-0 z-[99999]">
     <div class="fixed inset-0 bg-black/30 backdrop-blur-sm" />
-    <div class="fixed right-0 top-0 h-full w-full max-w-lg bg-white dark:bg-slate-800 shadow-2xl flex flex-col z-10">
+    <div data-guia="drawer" class="fixed right-0 top-0 h-full w-full max-w-lg bg-white dark:bg-slate-800 shadow-2xl flex flex-col z-10">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 shrink-0">
         <div>
           <h3 class="text-[13px] font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2"><Users :size="15" class="text-[#EC4899]" />Beneficiarios</h3>
@@ -61,11 +61,11 @@ const mensajeVacio = computed(() =>
         <button @click="visible = false" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-500 dark:text-slate-400"><X :size="14" /></button>
       </div>
       <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-700 shrink-0 space-y-3">
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5" data-guia="drawer-filtro">
           <button type="button" :class="[CHIP, chipCls(filtroEstado === 'A')]" @click="filtroEstado = 'A'">Activos</button>
           <button type="button" :class="[CHIP, chipCls(filtroEstado === 'I')]" @click="filtroEstado = 'I'">Inactivos</button>
         </div>
-        <div>
+        <div data-guia="drawer-cupos">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide">Cupos utilizados</span>
             <span class="text-[12px] font-bold" :class="activosActual >= cupoMaximo ? 'text-[#EC4899]' : 'text-[#059669] dark:text-emerald-400'">{{ activosActual }} / {{ cupoMaximo }} activos</span>
@@ -88,8 +88,9 @@ const mensajeVacio = computed(() =>
         </div>
         <template v-else>
           <BeneficiarioItem
-            v-for="b in visibles"
+            v-for="(b, i) in visibles"
             :key="b.id"
+            :data-guia="i === 0 ? 'bene-item' : undefined"
             :beneficiario="b"
             :puede-gestionar="puedeGestionar"
             :puede-desactivar="puedeDesactivar"
@@ -107,7 +108,7 @@ const mensajeVacio = computed(() =>
         </template>
       </div>
       <div class="px-4 py-4 border-t border-slate-200 dark:border-slate-700 shrink-0">
-        <button v-if="puedeGestionar" @click="emit('agregar-nuevo')" :disabled="!puedeAgregar"
+        <button v-if="puedeGestionar" data-guia="drawer-agregar" @click="emit('agregar-nuevo')" :disabled="!puedeAgregar"
           class="w-full flex items-center justify-center gap-2 h-10 rounded-xl text-[12px] font-bold shadow transition-all"
           :class="puedeAgregar ? 'bg-[#EC4899] text-white hover:bg-[#D61F69]' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'">
           <Plus :size="14" />

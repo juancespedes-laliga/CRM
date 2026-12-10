@@ -169,6 +169,27 @@ class TipoPlanValores(BaseModel):
     valores: list[str]
 
 
+class TipoPlanCrear(BaseModel):
+    """POST /tipos-plan: nuevo valor para el catalogo mercadeo_crm_tipoplan.
+    Max 30 caracteres porque se copia tal cual a INTRANET_PLANLIGA.TIPO_PLAN."""
+
+    nombre: str
+
+    @field_validator("nombre")
+    @classmethod
+    def validar_nombre(cls, v: str) -> str:
+        v = re.sub(r"\s+", " ", v or "").strip()
+        if not v:
+            raise ValueError("El nombre del convenio es obligatorio")
+        if len(v) > 30:
+            raise ValueError("El nombre del convenio no puede superar 30 caracteres")
+        return v
+
+
+class TipoPlanCreado(BaseModel):
+    nombre: str
+
+
 class ReemplazoPersona(EntradaMayusculas):
     """Datos de la persona nueva que reemplaza al titular/beneficiario actual.
     El plan, cupo y demas datos legacy (tipo_plan, eps, plan_salud, etc.) se

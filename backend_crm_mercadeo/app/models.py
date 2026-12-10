@@ -234,6 +234,22 @@ class TitularColor(Base):
     )
 
 
+class TipoPlanCrm(Base):
+    """Catalogo de valores para INTRANET_PLANLIGA.TIPO_PLAN (texto libre legacy):
+    alimenta el selector "Tipo de plan" del formulario de titular. El nombre se
+    copia tal cual a TIPO_PLAN (String(30)), por eso el mismo largo maximo.
+    No confundir con intranet_planliga_tipo_plan (plan contratado / cupo)."""
+
+    __tablename__ = "mercadeo_crm_tipoplan"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    nombre: Mapped[str] = mapped_column(String(30), nullable=False, unique=True)
+    estado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    fecha_creacion: Mapped[datetime | None] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc)
+    )
+
+
 class Empresa(Base):
     __tablename__ = "mercadeo_crm_empresas"
 

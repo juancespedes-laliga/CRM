@@ -18,7 +18,7 @@ export const titularSchema = z.object({
   empresa: nombreEntidad({ opcional: true }),
   planContratado: z.string().trim().min(1, 'Selecciona un plan contratado'),
   tipoPlanId: z.number().nullable(),
-  tipoPlan: z.string().trim().min(1, 'El tipo de plan es obligatorio'),
+  tipoPlan: z.string().trim().min(1, 'El convenio es obligatorio'),
   tipoAfiliado: z.string().trim(),
   eps: z.string().trim().min(1, 'La EPS es obligatoria'),
   otraEps: z.string().trim(),

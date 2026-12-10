@@ -10,7 +10,7 @@ import { faltaApellido } from '@/shared/utils/nombreCompuesto'
 import { fieldStateClass } from '@/shared/utils/fieldStateClass'
 import { useUbicaciones } from '@/shared/composables/useUbicaciones'
 import { TIPOS_DOCUMENTO_OPCIONES } from '@/shared/constants/tiposDocumento'
-import { TIPOS_PLAN } from '../constants/tiposPlan.constants'
+import { getCatalogoTiposPlan } from '../services/plan-liga.api'
 import FieldError from '@/shared/components/FieldError.vue'
 import FechaInput from '@/shared/components/FechaInput.vue'
 
@@ -42,12 +42,21 @@ watch(() => draft.value.tipoPlanId, (id) => {
   draft.value.planContratado = id === null ? 'Estándar' : (props.planesServicio?.find(p => p.id === id)?.nombre ?? '')
 }, { immediate: true })
 
-// Tipo de plan (TIPO_PLAN): se elige de la lista fija TIPOS_PLAN, no se escribe a mano.
-// Si se edita un titular antiguo cuyo valor no está en la lista, se agrega a las
-// opciones para que el selector lo muestre y no se pierda al guardar.
+// Tipo de plan (TIPO_PLAN): se elige del catálogo de la tabla mercadeo_crm_tipoplan,
+// no se escribe a mano. Si se edita un titular antiguo cuyo valor no está en el
+// catálogo, se agrega a las opciones para que el selector lo muestre y no se pierda al guardar.
+const tiposPlan = ref<string[]>([])
+onMounted(async () => {
+  try {
+    tiposPlan.value = await getCatalogoTiposPlan()
+  } catch (e) {
+    console.error(e)
+    tiposPlan.value = []
+  }
+})
 const opcionesTipoPlan = computed<string[]>(() => {
   const actual = draft.value.tipoPlan?.trim()
-  return actual && !(TIPOS_PLAN as readonly string[]).includes(actual) ? [actual, ...TIPOS_PLAN] : [...TIPOS_PLAN]
+  return actual && !tiposPlan.value.includes(actual) ? [actual, ...tiposPlan.value] : [...tiposPlan.value]
 })
 
 // Elegir un plan distinto del Estándar está reservado al rol Comercial (Jefe y
@@ -90,7 +99,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
 
 <template>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div class="sm:col-span-2">
+    <div data-guia="tf-nombre" class="sm:col-span-2">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Nombre completo *</label>
       <div class="grid grid-cols-2 gap-3">
         <input v-model="nombre.nombre1" @blur="tocar('nombre')" placeholder="Primer nombre" class="w-full h-10 px-4 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all" :class="fieldStateClass(esVisible('nombre') && (!!errors.nombre || apellidoFaltante), esVisible('nombre') && !errors.nombre && !apellidoFaltante && !!draft.nombre, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')" />
@@ -100,7 +109,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       </div>
       <FieldError :message="esVisible('nombre') ? (apellidoFaltante ? 'Falta el apellido: mínimo un nombre y un apellido' : errors.nombre) : undefined" />
     </div>
-    <div>
+    <div data-guia="tf-tipo-doc">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Tipo de documento *</label>
       <Select v-model="draft.tipoDocumento" @change="tocar('tipoDocumento')" :options="TIPOS_DOCUMENTO_OPCIONES" option-label="label" option-value="value"
         filter filter-placeholder="Buscar tipo..." placeholder="Selecciona un tipo de documento"
@@ -130,7 +139,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <input v-model="draft.telefono" @blur="tocar('telefono')" placeholder="300-000-0000" class="w-full h-10 px-4 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all" :class="fieldStateClass(esVisible('telefono') && !!errors.telefono, esVisible('telefono') && !errors.telefono && !!draft.telefono, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')" />
       <FieldError :message="esVisible('telefono') ? errors.telefono : undefined" />
     </div>
-    <div>
+    <div data-guia="tf-sexo">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Sexo biológico *</label>
       <select v-model="draft.sexo" @change="tocar('sexo')" class="w-full h-10 px-3 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all cursor-pointer" :class="fieldStateClass(esVisible('sexo') && !!errors.sexo, esVisible('sexo') && !errors.sexo && !!draft.sexo, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')">
         <option value="">Sin especificar</option>
@@ -143,7 +152,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Dirección</label>
       <input v-model="draft.direccion" placeholder="Dirección de residencia" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:border-[#EC4899] focus:bg-white dark:focus:bg-slate-800 transition-all" />
     </div>
-    <div>
+    <div data-guia="tf-departamento">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Departamento *</label>
       <Select v-model="draft.departamento" @change="tocar('departamento')" :options="departamentos" option-label="nombre" option-value="codigo"
         filter filter-placeholder="Buscar departamento..." :loading="cargandoUbicaciones" placeholder="Selecciona un departamento"
@@ -160,12 +169,12 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
         :class="fieldStateClass(esVisible('ciudad') && !!errors.ciudad, esVisible('ciudad') && !errors.ciudad && !!draft.ciudad, '')" />
       <FieldError :message="esVisible('ciudad') ? errors.ciudad : undefined" />
     </div>
-    <div>
+    <div data-guia="tf-empresa">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Empresa</label>
       <input v-model="draft.empresa" @blur="tocar('empresa')" placeholder="Nombre empresa (opcional)" class="w-full h-10 px-4 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all" :class="fieldStateClass(esVisible('empresa') && !!errors.empresa, esVisible('empresa') && !errors.empresa && !!draft.empresa, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')" />
       <FieldError :message="esVisible('empresa') ? errors.empresa : undefined" />
     </div>
-    <div>
+    <div data-guia="tf-plan">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Plan contratado *</label>
       <select v-if="puedeElegirPlan" v-model="draft.tipoPlanId" @change="tocar('planContratado')" class="w-full h-10 px-3 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all cursor-pointer" :class="fieldStateClass(esVisible('planContratado') && !!errors.planContratado, esVisible('planContratado') && !errors.planContratado && !!draft.planContratado, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')">
         <option :value="null">Estándar</option>
@@ -174,10 +183,10 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <input v-else value="Estándar" disabled title="Solo el rol Comercial puede elegir un plan distinto del Estándar" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[12px] outline-none cursor-not-allowed" />
       <FieldError :message="esVisible('planContratado') ? errors.planContratado : undefined" />
     </div>
-    <div>
-      <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Tipo de plan *</label>
+    <div data-guia="tf-tipo-plan">
+      <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Convenio *</label>
       <Select v-model="draft.tipoPlan" @change="tocar('tipoPlan')" :options="opcionesTipoPlan"
-        filter filter-placeholder="Buscar tipo de plan..." placeholder="Selecciona un tipo de plan"
+        filter filter-placeholder="Buscar convenio..." placeholder="Selecciona un convenio"
         empty-filter-message="Sin resultados" class="w-full" input-class="h-10 text-[12px] flex items-center"
         :class="fieldStateClass(esVisible('tipoPlan') && !!errors.tipoPlan, esVisible('tipoPlan') && !errors.tipoPlan && !!draft.tipoPlan, '')" />
       <FieldError :message="esVisible('tipoPlan') ? errors.tipoPlan : undefined" />
@@ -186,7 +195,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Tipo de afiliado</label>
       <input :value="draft.tipoAfiliado" disabled title="El titular siempre se crea como tipo de afiliado 1 (cotizante)" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[12px] outline-none cursor-not-allowed" />
     </div>
-    <div>
+    <div data-guia="tf-eps">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">EPS *</label>
       <input v-model="draft.eps" @blur="tocar('eps')" placeholder="EPS" class="w-full h-10 px-4 rounded-lg border bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:bg-white dark:focus:bg-slate-800 transition-all" :class="fieldStateClass(esVisible('eps') && !!errors.eps, esVisible('eps') && !errors.eps && !!draft.eps, 'border-slate-200 dark:border-slate-600 focus:border-[#EC4899]')" />
       <FieldError :message="esVisible('eps') ? errors.eps : undefined" />
@@ -195,7 +204,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Otra EPS</label>
       <input v-model="draft.otraEps" placeholder="Solo si la EPS no está en la lista" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:border-[#EC4899] focus:bg-white dark:focus:bg-slate-800 transition-all" />
     </div>
-    <div>
+    <div data-guia="tf-plan-salud">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">¿Tiene plan complementario de salud?</label>
       <div class="flex gap-2">
         <button type="button" @click="tienePlanSalud = true"
@@ -222,7 +231,7 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Factura</label>
       <input v-model="draft.factura" placeholder="Número de factura" :disabled="soloLecturaEnEdicion" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-[12px] outline-none focus:border-[#EC4899] focus:bg-white dark:focus:bg-slate-800 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed" />
     </div>
-    <div>
+    <div data-guia="tf-fecha">
       <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Fecha de inscripción *</label>
       <FechaInput v-model="draft.fechaInscripcion" @blur="tocar('fechaInscripcion')" :disabled="soloLecturaEnEdicion"
         :min="fechaInscripcionMinima"

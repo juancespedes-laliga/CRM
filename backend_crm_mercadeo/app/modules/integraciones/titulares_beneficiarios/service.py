@@ -20,6 +20,7 @@ from app.modules.integraciones.titulares_beneficiarios.exceptions import (
     CupoBeneficiariosExcedidoError,
     CupoPlanInsuficienteError,
     DocumentoDuplicadoError,
+    TipoPlanDuplicadoError,
     TitularAmbiguoError,
     TitularInactivoError,
     TitularNotFoundError,
@@ -38,6 +39,9 @@ from app.modules.integraciones.titulares_beneficiarios.schemas import (
     BeneficiarioDetalle,
     BeneficiarioUpdate,
     CambioFechaIngresoGrupo,
+    TipoPlanCrear,
+    TipoPlanCreado,
+    TipoPlanValores,
     CambioFechaIngresoGrupoResultado,
     CreacionBeneficiarioResultado,
     CreacionTitularResultado,
@@ -863,3 +867,16 @@ class TitularesBeneficiariosService:
 
     def listar_nombres_planes(self) -> list[PlanNombre]:
         return [PlanNombre(**fila) for fila in self.repository.listar_nombres_planes()]
+
+    def listar_tipos_plan_crm(self) -> TipoPlanValores:
+        return TipoPlanValores(valores=self.repository.listar_tipos_plan_crm())
+
+    def crear_tipo_plan_crm(self, data: TipoPlanCrear) -> TipoPlanCreado:
+        # Si ya existe (sin distinguir mayusculas): activo -> 409; inactivo -> se
+        # reactiva con su nombre original en vez de crear un duplicado.
+        existente = self.repository.buscar_tipo_plan_crm(data.nombre)
+        if existente is not None:
+            if existente.estado:
+                raise TipoPlanDuplicadoError(existente.nombre)
+            return TipoPlanCreado(nombre=self.repository.reactivar_tipo_plan_crm(existente).nombre)
+        return TipoPlanCreado(nombre=self.repository.crear_tipo_plan_crm(data.nombre).nombre)

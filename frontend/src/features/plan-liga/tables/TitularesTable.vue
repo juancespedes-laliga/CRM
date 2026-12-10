@@ -25,6 +25,9 @@ const emit = defineEmits<{
 
 // El backend trae el conteo real de beneficiarios por plan (planesDetalle); si no viene
 // (titulares creados/editados localmente), se usa el conteo mock con el tope fijo.
+// Marca solo la primera fila para la guía (data-guia), ver guia/guiaPlanLiga.ts.
+const guia = (i: number, nombre: string) => (i === 0 ? nombre : undefined)
+
 const cuposTitular = (t: Titular, activosLocal: number) => ({
   activos: t.planesDetalle?.length ? t.planesDetalle.reduce((sum, p) => sum + p.activos, 0) : activosLocal,
   cupo: cupoMaximoTitular(t),
@@ -40,16 +43,16 @@ const cuposTitular = (t: Titular, activosLocal: number) => ({
             <th class="text-left px-4 py-3 w-[200px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Titular</th>
             <th class="text-left px-3 py-3 w-[105px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Documento</th>
             <th class="text-left px-3 py-3 w-[115px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Empresa</th>
-            <th class="text-left px-3 py-3 w-[105px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Plan Contratado</th>
-            <th class="text-left px-3 py-3 w-[110px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tipo de Plan</th>
-            <th class="text-left px-3 py-3 w-[125px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Beneficiarios</th>
-            <th class="text-left px-3 py-3 w-[90px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Inscripción</th>
-            <th class="text-left px-3 py-3 w-[75px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Estado</th>
+            <th class="text-left px-3 py-3 w-[105px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-plan">Plan Contratado</th>
+            <th class="text-left px-3 py-3 w-[110px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-tipo-plan">Convenio</th>
+            <th class="text-left px-3 py-3 w-[125px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-beneficiarios">Beneficiarios</th>
+            <th class="text-left px-3 py-3 w-[90px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-inscripcion">Inscripción</th>
+            <th class="text-left px-3 py-3 w-[75px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-estado">Estado</th>
             <th class="text-center px-4 py-3 w-[215px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Acciones</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-          <tr v-for="t in rows" :key="t.id" class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors group">
+          <tr v-for="(t, i) in rows" :key="t.id" class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors group">
             <td class="px-4 py-3.5 align-top">
               <div class="flex items-start gap-2.5">
                 <PersonaAvatar :nombre="t.nombre" class="shrink-0" />
@@ -91,32 +94,32 @@ const cuposTitular = (t: Titular, activosLocal: number) => ({
             </td>
             <td class="px-4 py-3.5 align-top text-center whitespace-nowrap">
               <div class="inline-flex items-center justify-center gap-1">
-                <button v-if="puedeGestionar" @click="emit('seguimiento', t)"
+                <button v-if="puedeGestionar" :data-guia="guia(i, 'accion-seguimiento')" @click="emit('seguimiento', t)"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-[#D1FAE5] dark:hover:bg-emerald-950/50 hover:text-[#059669] dark:hover:text-emerald-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all"
                   title="Registrar seguimiento">
                   <ClipboardList :size="12" />
                 </button>
-                <button v-if="puedeGestionar" @click="emit('editar', t)" :disabled="cargandoEditarId === t.id"
+                <button v-if="puedeGestionar" :data-guia="guia(i, 'accion-editar')" @click="emit('editar', t)" :disabled="cargandoEditarId === t.id"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-[#EEF2FF] dark:hover:bg-blue-950/50 hover:text-[#2447F9] dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all disabled:opacity-60"
                   title="Editar">
                   <Loader2 v-if="cargandoEditarId === t.id" :size="12" class="animate-spin" />
                   <Edit2 v-else :size="12" />
                 </button>
-                <button v-if="puedeEditarFecha" @click="emit('editar-fecha', t)"
+                <button v-if="puedeEditarFecha" :data-guia="guia(i, 'accion-fecha')" @click="emit('editar-fecha', t)"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-[#EEF2FF] dark:hover:bg-blue-950/50 hover:text-[#2447F9] dark:hover:text-blue-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all"
                   title="Editar fecha de inscripción">
                   <CalendarClock :size="12" />
                 </button>
-                <button v-if="t.estado === 'Activo' ? puedeDesactivar : puedeGestionar" @click="emit('toggle-estado', t)"
+                <button v-if="t.estado === 'Activo' ? puedeDesactivar : puedeGestionar" :data-guia="guia(i, 'accion-estado')" @click="emit('toggle-estado', t)"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all"
                   :class="t.estado === 'Activo' ? 'hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-500 dark:hover:text-red-400' : 'hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-600 dark:hover:text-emerald-400'"
                   :title="t.estado === 'Activo' ? 'Desactivar' : 'Activar'">
                   <component :is="t.estado === 'Activo' ? ToggleRight : ToggleLeft" :size="14" />
                 </button>
-                <button @click="emit('beneficiarios', t)"
+                <button :data-guia="guia(i, 'accion-beneficiarios')" @click="emit('beneficiarios', t)"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-[#FCE7F3] dark:hover:bg-pink-950/50 hover:text-[#EC4899] text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all"
                   title="Beneficiarios"><Users :size="12" /></button>
-                <button v-if="puedeGestionar && t.estado === 'Activo'" @click="emit('reemplazar', t)"
+                <button v-if="puedeGestionar && t.estado === 'Activo'" :data-guia="guia(i, 'accion-reemplazar')" @click="emit('reemplazar', t)"
                   class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/50 hover:text-amber-600 dark:hover:text-amber-400 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-all"
                   title="Reemplazar"><RefreshCw :size="12" /></button>
               </div>

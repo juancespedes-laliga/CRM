@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { Heart, Users, Plus, Search, Download, Upload, CalendarClock, ChevronLeft, ChevronRight, Loader2, CheckCircle2, X } from 'lucide-vue-next'
+import { Heart, Users, Plus, Search, Download, Upload, CalendarClock, ChevronLeft, ChevronRight, Loader2, CheckCircle2, X, Tags } from 'lucide-vue-next'
 import type { Beneficiario, BeneficiarioDraft, Titular, TitularDraft, ReemplazoPersonaDraft } from '../types/plan-liga'
 import { BENEFICIARIO_DRAFT_VACIO, TITULAR_DRAFT_VACIO, REEMPLAZO_PERSONA_DRAFT_VACIO, cupoMaximoTitular } from '../constants/plan-liga.constants'
 import { usePlanLiga } from '../composables/usePlanLiga'
@@ -15,6 +15,9 @@ import CambiarTitularDialog from '../dialogs/CambiarTitularDialog.vue'
 import SeguimientoDialog from '../dialogs/SeguimientoDialog.vue'
 import ImportacionPlanLigaDialog from '../dialogs/ImportacionPlanLigaDialog.vue'
 import CambiarFechaGrupoDialog from '../dialogs/CambiarFechaGrupoDialog.vue'
+import TiposPlanDialog from '../dialogs/TiposPlanDialog.vue'
+import GuiaMenu from '@/shared/components/GuiaMenu.vue'
+import { crearSeccionesGuiaPlanLiga } from '../guia/guiaPlanLiga'
 import { tienePermiso, permisosDeModulo } from '@/features/auth/composables/useAuth'
 
 // El catalogo de permisos de este modulo usa "desactivar" en vez de "eliminar".
@@ -27,6 +30,8 @@ const puedeEditarFecha = tienePermiso('planliga:editar_fecha_ingreso')
 const puedeElegirPlan = tienePermiso('planliga:elegir_plan')
 
 const modalFechaGrupoVisible = ref(false)
+// "Tipos de plan" (catálogo del selector del titular): mismo permiso que elegir plan.
+const modalTiposPlanVisible = ref(false)
 
 const {
   buscar, filtroEstado, filtroPlan, filtroSexo, filtroEdad,
@@ -316,6 +321,36 @@ const abrirSeguimientoBeneficiario = (b: Beneficiario) => {
 
 // ─── Importación masiva ──────────────────────────────────────────
 const modalImportVisible = ref(false)
+
+// ─── Guía interactiva (driver.js) ────────────────────────────────
+// La sección de beneficiarios abre el panel del primer titular de la tabla solo
+// para mostrarlo (no modifica nada) y lo cierra al terminar.
+const seccionesGuia = crearSeccionesGuiaPlanLiga({
+  abrirBeneficiariosPrimerTitular: () => {
+    const primero = titulares.value[0]
+    if (!primero) return false
+    abrirBeneficiarios(primero)
+    return true
+  },
+  cerrarBeneficiarios: () => { drawerVisible.value = false },
+  // Cada diálogo solo se abre si el usuario ve su botón (mismos permisos).
+  nuevoTitular: {
+    abrir: () => { if (!puedeGestionar) return false; abrirNuevoTitular(); return true },
+    cerrar: () => { modalTitularVisible.value = false },
+  },
+  importar: {
+    abrir: () => { if (!puedeGestionar) return false; modalImportVisible.value = true; return true },
+    cerrar: () => { modalImportVisible.value = false },
+  },
+  tiposPlan: {
+    abrir: () => { if (!puedeElegirPlan) return false; modalTiposPlanVisible.value = true; return true },
+    cerrar: () => { modalTiposPlanVisible.value = false },
+  },
+  fechaGrupo: {
+    abrir: () => { if (!puedeEditarFecha) return false; modalFechaGrupoVisible.value = true; return true },
+    cerrar: () => { modalFechaGrupoVisible.value = false },
+  },
+})
 </script>
 
 <template>
@@ -330,25 +365,33 @@ const modalImportVisible = ref(false)
         <p class="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">Gestión de titulares y beneficiarios del programa Plan Liga</p>
         <p v-if="errorExportar" class="text-[11px] text-red-600 dark:text-red-400 mt-1">{{ errorExportar }}</p>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button v-if="puedeGestionar" @click="modalImportVisible = true"
+      <div class="flex flex-col items-start sm:items-end gap-2">
+      <GuiaMenu :secciones="seccionesGuia" titulo="Guía · Titulares y beneficiarios" />
+      <div class="flex items-center gap-2 flex-wrap sm:justify-end">
+        <button v-if="puedeGestionar" data-guia="btn-importar" @click="modalImportVisible = true"
           class="flex items-center gap-1.5 h-9 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
           <Upload :size="13" /> Importar Excel
         </button>
-        <button v-if="puedeEditarFecha" @click="modalFechaGrupoVisible = true"
+        <!-- Compacto (solo ícono) en pantallas medianas para no empujar los demás botones a otra fila. -->
+        <button v-if="puedeElegirPlan" data-guia="btn-tipos-plan" @click="modalTiposPlanVisible = true" title="Convenios"
+          class="flex items-center gap-1.5 h-9 px-3 2xl:px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+          <Tags :size="13" /> <span class="hidden 2xl:inline">Convenios</span>
+        </button>
+        <button v-if="puedeEditarFecha" data-guia="btn-fecha-grupo" @click="modalFechaGrupoVisible = true"
           class="flex items-center gap-1.5 h-9 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
           <CalendarClock :size="13" /> Fecha de ingreso por grupo o empresa
         </button>
-        <button @click="exportarListado" :disabled="exportando"
+        <button data-guia="btn-exportar" @click="exportarListado" :disabled="exportando"
           class="flex items-center gap-1.5 h-9 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all">
           <Loader2 v-if="exportando" :size="13" class="animate-spin" />
           <Download v-else :size="13" />
           {{ exportando ? 'Exportando...' : 'Exportar' }}
         </button>
-        <button v-if="puedeGestionar" @click="abrirNuevoTitular"
+        <button v-if="puedeGestionar" data-guia="btn-nuevo-titular" @click="abrirNuevoTitular"
           class="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#EC4899] text-white text-[11px] font-bold shadow hover:bg-[#D61F69] transition-all">
           <Plus :size="14" /> Nuevo titular
         </button>
+      </div>
       </div>
     </div>
 
@@ -363,7 +406,7 @@ const modalImportVisible = ref(false)
       <button @click="avisoReemplazo = null" class="ml-auto text-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-300 shrink-0"><X :size="13" /></button>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-2 gap-4" data-guia="indicadores">
       <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
         <div class="w-9 h-9 rounded-xl bg-[#FCE7F3] dark:bg-pink-950/50 flex items-center justify-center mb-3"><Heart :size="17" class="text-[#EC4899]" /></div>
         <div class="text-[28px] font-bold text-[#0F172A] dark:text-slate-100 leading-none">{{ totalActivos }}</div>
@@ -377,8 +420,8 @@ const modalImportVisible = ref(false)
     </div>
 
     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm px-4 py-3">
-      <div class="flex flex-wrap gap-2 items-center">
-        <div class="relative flex-1 min-w-[220px] max-w-[350px]">
+      <div class="flex flex-wrap gap-2 items-center" data-guia="filtros">
+        <div class="relative flex-1 min-w-[220px] max-w-[350px]" data-guia="buscador">
           <Search :size="14" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input v-model="buscar" placeholder="(cédula,nombre,empresa)..." title="Buscar por nombre, documento, empresa o correo"
             class="w-full h-9 pl-9 pr-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-[12px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-[#EC4899] focus:bg-white dark:focus:bg-slate-800 transition-all truncate" />
@@ -406,12 +449,13 @@ const modalImportVisible = ref(false)
           <option value="51+">51+ años</option>
         </select>
       </div>
-      <div class="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+      <div class="mt-2 text-[11px] text-slate-400 dark:text-slate-500" data-guia="contador">
         Mostrando <strong class="text-slate-600 dark:text-slate-300">{{ titulares.length }}</strong> de <strong class="text-slate-600 dark:text-slate-300">{{ totalTitulares }}</strong> titulares
       </div>
     </div>
 
     <TitularesTable
+      data-guia="tabla"
       :rows="titulares"
       :activos-por-titular="activosPorTitular"
       :cargando-editar-id="cargandoEditarId"
@@ -426,7 +470,7 @@ const modalImportVisible = ref(false)
       @reemplazar="abrirReemplazarTitular"
     />
 
-    <div v-if="totalTitulares > 0" class="flex items-center justify-center gap-3 px-1">
+    <div v-if="totalTitulares > 0" class="flex items-center justify-center gap-3 px-1" data-guia="paginacion">
       <button @click="paginaAnterior" :disabled="!hayPaginaAnterior"
         class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         title="Página anterior">
@@ -573,5 +617,7 @@ const modalImportVisible = ref(false)
     <ImportacionPlanLigaDialog v-model:visible="modalImportVisible" />
 
     <CambiarFechaGrupoDialog v-model:visible="modalFechaGrupoVisible" />
+
+    <TiposPlanDialog v-model:visible="modalTiposPlanVisible" />
   </div>
 </template>

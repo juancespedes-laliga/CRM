@@ -185,9 +185,31 @@ export async function contarGrupoActivo(grupo: GrupoRef): Promise<CambioFechaIng
 // grupo por tipo de plan en vez de por empresa.
 export async function getTiposPlan(): Promise<string[]> {
   const response = await fetch(`${API_URL}/api/titulares-beneficiarios/grupo/tipos-plan`, { headers: authHeader() })
-  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo cargar la lista de tipos de plan.')
+  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo cargar la lista de convenios.')
   const data = await response.json() as { valores: string[] }
   return data.valores
+}
+
+// Catálogo de tipos de plan (tabla mercadeo_crm_tipoplan) para el selector "Tipo de plan"
+// del formulario de titular. El valor elegido se guarda tal cual en TIPO_PLAN.
+export async function getCatalogoTiposPlan(): Promise<string[]> {
+  const response = await fetch(`${API_URL}/api/titulares-beneficiarios/tipos-plan`, { headers: authHeader() })
+  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo cargar el catálogo de convenios.')
+  const data = await response.json() as { valores: string[] }
+  return data.valores
+}
+
+// Agrega un tipo de plan al catálogo. Devuelve el nombre tal como quedó guardado
+// (si ya existía inactivo, el backend lo reactiva con su nombre original).
+export async function crearTipoPlan(nombre: string): Promise<string> {
+  const response = await fetch(`${API_URL}/api/titulares-beneficiarios/tipos-plan`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeader() },
+    body: JSON.stringify({ nombre }),
+  })
+  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo crear el convenio.')
+  const data = await response.json() as { nombre: string }
+  return data.nombre
 }
 
 // Cambia FECHA_INGRESO a todos los titulares activos del grupo (empresa o

@@ -38,6 +38,7 @@ export const TIPOS_PLAN = [
   'CAMARA',
   'JT',
   'DISEÑOS CON ESTILO',
+  'La Vidriera',
 ] as const
 
 export type TipoPlan = (typeof TIPOS_PLAN)[number]

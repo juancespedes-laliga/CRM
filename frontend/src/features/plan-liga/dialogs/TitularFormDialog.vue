@@ -38,14 +38,14 @@ watch(visible, (v) => { if (v) enviarCorreo.value = false })
           <p class="text-[11px] text-red-600 dark:text-red-400 font-medium">{{ error }}</p>
         </div>
         <TitularForm ref="formRef" v-model="draft" :modo="modo" :planes-servicio="planesServicio" @valid-submit="emit('submit', enviarCorreo)" />
-        <label v-if="modo === 'nuevo'" class="flex items-center gap-2 mt-4 cursor-pointer select-none">
+        <label v-if="modo === 'nuevo'" data-guia="tf-correo" class="flex items-center gap-2 mt-4 cursor-pointer select-none">
           <input type="checkbox" v-model="enviarCorreo" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-[#EC4899] focus:ring-[#EC4899]" />
           <span class="text-[11px] text-slate-600 dark:text-slate-300">Enviar correo de registro a este titular</span>
         </label>
       </div>
       <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900">
         <button @click="visible = false" class="h-9 px-5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">Cancelar</button>
-        <button @click="formRef?.submit()" :disabled="guardando"
+        <button data-guia="tf-guardar" @click="formRef?.submit()" :disabled="guardando"
           class="h-9 px-6 rounded-lg bg-[#EC4899] text-white text-[11px] font-bold shadow hover:bg-[#D61F69] transition-all disabled:opacity-60 disabled:cursor-not-allowed">
           {{ guardando
             ? (modo === 'nuevo' && enviarCorreo ? 'Enviando notificación por correo...' : 'Guardando...')

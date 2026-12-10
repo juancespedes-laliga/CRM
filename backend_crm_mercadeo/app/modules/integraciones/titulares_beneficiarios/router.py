@@ -7,7 +7,7 @@ from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Font
 
-from app.core.dependencies import get_current_username
+from app.core.dependencies import get_current_username, requiere_permiso
 from app.modules.integraciones.titulares_beneficiarios.dependencies import (
     get_titulares_beneficiarios_service,
 )
@@ -22,6 +22,8 @@ from app.modules.integraciones.titulares_beneficiarios.schemas import (
     CambioFechaIngresoGrupo,
     CambioFechaIngresoGrupoResultado,
     CambioTitularBeneficiario,
+    TipoPlanCrear,
+    TipoPlanCreado,
     TipoPlanValores,
     CreacionBeneficiarioResultado,
     CreacionTitularResultado,
@@ -176,6 +178,29 @@ def get_nombres_planes(
     service: TitularesBeneficiariosService = Depends(get_titulares_beneficiarios_service),
 ) -> list[PlanNombre]:
     return service.listar_nombres_planes()
+
+
+@router.get("/tipos-plan", response_model=TipoPlanValores)
+def get_tipos_plan_crm(
+    service: TitularesBeneficiariosService = Depends(get_titulares_beneficiarios_service),
+) -> TipoPlanValores:
+    """Catalogo mercadeo_crm_tipoplan para el selector "Tipo de plan" del titular."""
+    return service.listar_tipos_plan_crm()
+
+
+@router.post(
+    "/tipos-plan",
+    response_model=TipoPlanCreado,
+    status_code=status.HTTP_201_CREATED,
+    # Mismo permiso que elegir plan: rol Comercial (Admin lo recibe por comodin).
+    dependencies=[Depends(requiere_permiso("planliga:elegir_plan"))],
+)
+def crear_tipo_plan_crm(
+    data: TipoPlanCrear,
+    service: TitularesBeneficiariosService = Depends(get_titulares_beneficiarios_service),
+) -> TipoPlanCreado:
+    """Agrega un tipo de plan al catalogo mercadeo_crm_tipoplan (409 si ya existe)."""
+    return service.crear_tipo_plan_crm(data)
 
 
 @router.get("/grupo/conteo", response_model=CambioFechaIngresoGrupoResultado)

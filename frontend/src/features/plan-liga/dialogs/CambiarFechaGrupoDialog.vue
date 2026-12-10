@@ -18,7 +18,7 @@ const seleccionId = ref<number | null>(null)
 // propio, asi que se les da uno sintetico negativo (-(indice+1)) para poder
 // convivir en el mismo buscador sin chocar con los ids reales de empresa.
 const opcionesEmpresas = computed<OpcionBuscador[]>(() => [
-  ...tiposPlan.value.map((tp, i) => ({ id: -(i + 1), label: tp, sublabel: 'Tipo de plan' })),
+  ...tiposPlan.value.map((tp, i) => ({ id: -(i + 1), label: tp, sublabel: 'Convenio' })),
   ...empresas.value.map(e => ({ id: e.id, label: e.razonSocial, sublabel: e.ciudad })),
 ])
 
@@ -75,7 +75,7 @@ const cerrar = () => { visible.value = false }
 
 const pedirConfirmacion = async () => {
   if (!grupoSeleccionado.value) {
-    error.value = 'Elige una empresa, grupo o tipo de plan.'
+    error.value = 'Elige una empresa, grupo o convenio.'
     return
   }
   error.value = null
@@ -113,7 +113,7 @@ const aplicarCambio = async () => {
 
 <template>
   <div v-if="visible" class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm flex flex-col">
+    <div data-guia="fg-dialog" class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm flex flex-col">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900 rounded-t-2xl">
         <div>
           <h3 class="text-[14px] font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2">
@@ -126,18 +126,18 @@ const aplicarCambio = async () => {
 
       <div class="p-6 space-y-4">
         <template v-if="!confirmando && !resultado">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Empresa / grupo / tipo de plan *</label>
+          <div data-guia="fg-grupo">
+            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Empresa / grupo / convenio *</label>
             <BuscadorEntidad
               v-model="seleccionId"
               :opciones="opcionesEmpresas"
               :disabled="cargandoEmpresas"
-              :placeholder="cargandoEmpresas ? 'Cargando...' : 'Busca por empresa, grupo o tipo de plan'"
-              vacio="No se encontraron empresas, grupos ni tipos de plan"
+              :placeholder="cargandoEmpresas ? 'Cargando...' : 'Busca por empresa, grupo o convenio'"
+              vacio="No se encontraron empresas, grupos ni convenios"
             />
           </div>
 
-          <div>
+          <div data-guia="fg-fecha">
             <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Nueva fecha de ingreso *</label>
             <DatePicker
               v-model="fechaDate"
@@ -202,6 +202,7 @@ const aplicarCambio = async () => {
             Cancelar
           </button>
           <button
+            data-guia="fg-aplicar"
             @click="pedirConfirmacion"
             :disabled="cargandoConteo"
             class="flex items-center gap-1.5 h-9 px-6 rounded-lg bg-[#2447F9] text-white text-[11px] font-bold shadow hover:bg-[#1D3DD9] disabled:opacity-60 disabled:cursor-not-allowed transition-all"

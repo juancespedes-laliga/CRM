@@ -15,7 +15,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session, aliased
 
-from app.models import PlanLiga, PlanLigaBeneficiario, PlanLigaTipoPlan, TitularColor, Usuario
+from app.models import (
+    PlanLiga,
+    PlanLigaBeneficiario,
+    PlanLigaTipoPlan,
+    TipoPlanCrm,
+    TitularColor,
+    Usuario,
+)
 
 ESTADO_ACTIVO = "A"
 ESTADO_INACTIVO = "I"
@@ -369,6 +376,32 @@ class TitularesBeneficiariosRepository:
             .order_by(PlanLigaTipoPlan.nombre, PlanLigaTipoPlan.categoria)
         )
         return [dict(row) for row in self.db.execute(stmt).mappings().all()]
+
+    def listar_tipos_plan_crm(self) -> list[str]:
+        """Nombres activos de mercadeo_crm_tipoplan (selector "Tipo de plan")."""
+        stmt = (
+            select(TipoPlanCrm.nombre)
+            # "== True" (no .is_(True)): en Oracle .is_ genera "IS 1" -> ORA-00908.
+            .where(TipoPlanCrm.estado == True)  # noqa: E712
+            .order_by(TipoPlanCrm.nombre)
+        )
+        return list(self.db.scalars(stmt))
+
+    def buscar_tipo_plan_crm(self, nombre: str) -> TipoPlanCrm | None:
+        """Busqueda sin distinguir mayusculas (activo o inactivo)."""
+        stmt = select(TipoPlanCrm).where(func.upper(TipoPlanCrm.nombre) == nombre.upper())
+        return self.db.scalars(stmt).first()
+
+    def crear_tipo_plan_crm(self, nombre: str) -> TipoPlanCrm:
+        tipo = TipoPlanCrm(nombre=nombre, estado=True)
+        self.db.add(tipo)
+        self.db.commit()
+        return tipo
+
+    def reactivar_tipo_plan_crm(self, tipo: TipoPlanCrm) -> TipoPlanCrm:
+        tipo.estado = True
+        self.db.commit()
+        return tipo
 
     def contar_titulares_activos(self) -> int:
         stmt = select(func.count()).select_from(PlanLiga).where(

@@ -16,6 +16,11 @@ class TitularAmbiguoError(ConflictError):
         )
 
 
+class TipoPlanDuplicadoError(ConflictError):
+    def __init__(self, nombre: str) -> None:
+        super().__init__(detail=f"El convenio '{nombre}' ya existe")
+
+
 class BeneficiarioNotFoundError(NotFoundError):
     def __init__(self, id_beneficiario: int | str) -> None:
         super().__init__(detail=f"Beneficiario {id_beneficiario} no encontrado")

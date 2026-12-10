@@ -32,7 +32,7 @@ const cerrar = () => {
 
 <template>
   <div v-if="visible" class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div data-guia="imp-dialog" class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900">
         <div>
           <h3 class="text-[14px] font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2"><Upload :size="15" class="text-[#EC4899]" />Importación masiva · Plan Liga</h3>
@@ -44,7 +44,7 @@ const cerrar = () => {
       <div class="overflow-y-auto flex-1 p-6 space-y-5">
         <div>
           <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">1. Tipo de operación</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div data-guia="imp-tipo" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button v-for="op in OPCIONES_IMPORT" :key="op.key"
               @click="seleccionarTipo(op.key)"
               class="flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all"
@@ -61,7 +61,7 @@ const cerrar = () => {
           </div>
         </div>
 
-        <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
+        <div data-guia="imp-plantilla" class="flex items-center justify-between bg-[#F8FAFC] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3">
           <div>
             <p class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Plantilla: {{ OPCIONES_IMPORT.find(o => o.key === tipoImport)?.label }}</p>
             <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">Descarga el formato correcto para esta operación</p>
@@ -71,7 +71,7 @@ const cerrar = () => {
           </button>
         </div>
 
-        <div v-if="tipoImport === 'agregar_grupos'">
+        <div v-if="tipoImport === 'agregar_grupos'" data-guia="imp-paso2">
           <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">2. Plan del archivo</p>
           <select v-if="puedeElegirPlan" v-model="planSeleccionado" class="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-medium text-slate-600 dark:text-slate-300 outline-none cursor-pointer">
             <option value="estandar">Estándar</option>
@@ -83,7 +83,7 @@ const cerrar = () => {
           </p>
         </div>
 
-        <div v-else>
+        <div v-else data-guia="imp-paso2">
           <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">2. Acción</p>
           <div class="flex gap-2">
             <button type="button" @click="accionMasiva = 'activar'"
@@ -101,7 +101,7 @@ const cerrar = () => {
 
         <div>
           <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wide mb-3">3. Subir archivo</p>
-          <div class="border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer"
+          <div data-guia="imp-archivo" class="border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer"
             :class="dragOverImport ? 'border-[#EC4899] bg-[#FCE7F3] dark:bg-pink-950/30' : 'border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50 dark:bg-slate-900'"
             @dragover="onDragOverImport" @dragleave="onDragLeaveImport" @drop="onDropImport"
             @click="fileRef?.click()">
@@ -150,7 +150,7 @@ const cerrar = () => {
 
       <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900">
         <button @click="cerrar" class="h-9 px-5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">Cerrar</button>
-        <button @click="procesarImport" :disabled="!archivoNombre || procesandoImport"
+        <button data-guia="imp-procesar" @click="procesarImport" :disabled="!archivoNombre || procesandoImport"
           class="flex items-center gap-1.5 h-9 px-6 rounded-lg text-[11px] font-bold shadow transition-all"
           :class="archivoNombre && !procesandoImport ? 'bg-[#EC4899] text-white hover:bg-[#D61F69]' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'">
           <Loader2 v-if="procesandoImport" :size="13" class="animate-spin" />
