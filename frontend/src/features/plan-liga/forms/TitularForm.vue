@@ -184,9 +184,9 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <FieldError :message="esVisible('planContratado') ? errors.planContratado : undefined" />
     </div>
     <div data-guia="tf-tipo-plan">
-      <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Convenio *</label>
+      <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Tipo de plan *</label>
       <Select v-model="draft.tipoPlan" @change="tocar('tipoPlan')" :options="opcionesTipoPlan"
-        filter filter-placeholder="Buscar convenio..." placeholder="Selecciona un convenio"
+        filter filter-placeholder="Buscar tipo de plan..." placeholder="Selecciona un tipo de plan"
         empty-filter-message="Sin resultados" class="w-full" input-class="h-10 text-[12px] flex items-center"
         :class="fieldStateClass(esVisible('tipoPlan') && !!errors.tipoPlan, esVisible('tipoPlan') && !errors.tipoPlan && !!draft.tipoPlan, '')" />
       <FieldError :message="esVisible('tipoPlan') ? errors.tipoPlan : undefined" />

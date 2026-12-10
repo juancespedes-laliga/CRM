@@ -44,7 +44,7 @@ const cuposTitular = (t: Titular, activosLocal: number) => ({
             <th class="text-left px-3 py-3 w-[105px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Documento</th>
             <th class="text-left px-3 py-3 w-[115px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Empresa</th>
             <th class="text-left px-3 py-3 w-[105px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-plan">Plan Contratado</th>
-            <th class="text-left px-3 py-3 w-[110px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-tipo-plan">Convenio</th>
+            <th class="text-left px-3 py-3 w-[110px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-tipo-plan">Tipo de Plan</th>
             <th class="text-left px-3 py-3 w-[125px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-beneficiarios">Beneficiarios</th>
             <th class="text-left px-3 py-3 w-[90px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-inscripcion">Inscripción</th>
             <th class="text-left px-3 py-3 w-[75px] text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider" data-guia="col-estado">Estado</th>

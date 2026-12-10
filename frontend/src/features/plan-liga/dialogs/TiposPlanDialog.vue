@@ -79,7 +79,7 @@ function cerrar() {
           <h3 class="text-[14px] font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2">
             <Tags :size="15" class="text-[#EC4899]" />Convenios
           </h3>
-          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Opciones del campo "Convenio" al crear o editar un titular</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Opciones del campo "Tipo de plan" al crear o editar un titular</p>
         </div>
         <button @click="cerrar" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-500 dark:text-slate-400"><X :size="14" /></button>
       </div>
@@ -104,7 +104,7 @@ function cerrar() {
         <div v-if="creado" class="flex items-start gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-2.5">
           <CheckCircle2 :size="15" class="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
-            "<strong>{{ creado }}</strong>" quedó disponible en el campo Convenio.
+            "<strong>{{ creado }}</strong>" quedó disponible en el campo Tipo de plan.
           </p>
         </div>
 

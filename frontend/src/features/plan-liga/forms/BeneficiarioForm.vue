@@ -139,8 +139,8 @@ watch(tienePlanSalud, (v) => { if (!v) { draft.value.planSalud = ''; draft.value
       <h4 class="text-[10px] font-bold text-[#EC4899] uppercase tracking-wider pb-2 mb-4 border-b border-slate-100 dark:border-slate-700">Plan</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Convenio</label>
-          <input :value="draft.tipoPlan || '—'" disabled title="El beneficiario tiene siempre el convenio de su titular" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[12px] outline-none cursor-not-allowed" />
+          <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Tipo de plan</label>
+          <input :value="draft.tipoPlan || '—'" disabled title="El beneficiario tiene siempre el tipo de plan de su titular" class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[12px] outline-none cursor-not-allowed" />
           <p class="mt-1 text-[10px] text-slate-400 dark:text-slate-500">Se toma del titular.</p>
         </div>
         <div>

@@ -185,7 +185,7 @@ export async function contarGrupoActivo(grupo: GrupoRef): Promise<CambioFechaIng
 // grupo por tipo de plan en vez de por empresa.
 export async function getTiposPlan(): Promise<string[]> {
   const response = await fetch(`${API_URL}/api/titulares-beneficiarios/grupo/tipos-plan`, { headers: authHeader() })
-  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo cargar la lista de convenios.')
+  if (!response.ok) await lanzarErrorConDetalle(response, 'No se pudo cargar la lista de tipos de plan.')
   const data = await response.json() as { valores: string[] }
   return data.valores
 }

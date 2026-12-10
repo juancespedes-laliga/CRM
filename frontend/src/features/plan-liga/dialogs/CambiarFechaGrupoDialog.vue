@@ -18,7 +18,7 @@ const seleccionId = ref<number | null>(null)
 // propio, asi que se les da uno sintetico negativo (-(indice+1)) para poder
 // convivir en el mismo buscador sin chocar con los ids reales de empresa.
 const opcionesEmpresas = computed<OpcionBuscador[]>(() => [
-  ...tiposPlan.value.map((tp, i) => ({ id: -(i + 1), label: tp, sublabel: 'Convenio' })),
+  ...tiposPlan.value.map((tp, i) => ({ id: -(i + 1), label: tp, sublabel: 'Tipo de plan' })),
   ...empresas.value.map(e => ({ id: e.id, label: e.razonSocial, sublabel: e.ciudad })),
 ])
 
@@ -75,7 +75,7 @@ const cerrar = () => { visible.value = false }
 
 const pedirConfirmacion = async () => {
   if (!grupoSeleccionado.value) {
-    error.value = 'Elige una empresa, grupo o convenio.'
+    error.value = 'Elige una empresa, grupo o tipo de plan.'
     return
   }
   error.value = null
@@ -127,13 +127,13 @@ const aplicarCambio = async () => {
       <div class="p-6 space-y-4">
         <template v-if="!confirmando && !resultado">
           <div data-guia="fg-grupo">
-            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Empresa / grupo / convenio *</label>
+            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 uppercase tracking-wide">Empresa / grupo / tipo de plan *</label>
             <BuscadorEntidad
               v-model="seleccionId"
               :opciones="opcionesEmpresas"
               :disabled="cargandoEmpresas"
-              :placeholder="cargandoEmpresas ? 'Cargando...' : 'Busca por empresa, grupo o convenio'"
-              vacio="No se encontraron empresas, grupos ni convenios"
+              :placeholder="cargandoEmpresas ? 'Cargando...' : 'Busca por empresa, grupo o tipo de plan'"
+              vacio="No se encontraron empresas, grupos ni tipos de plan"
             />
           </div>
 
